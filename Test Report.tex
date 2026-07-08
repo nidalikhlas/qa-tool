@@ -1,0 +1,62 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2cm, right=2cm]{geometry}
+
+\usepackage[scaled]{helvet}
+\renewcommand\familydefault{\sfdefault}
+
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{1.5ex}{1ex}
+
+\begin{document}
+
+\begin{center}
+    {\huge \textbf{Test Report}} \\
+    \vspace{0.2cm}
+    {\large CMPT 353: Programming Q\&A Platform} \\
+    \vspace{0.5cm}
+    \textbf{Author:} Nidal Ikhlas - nas491 \hfill \textbf{Date:} April 3, 2026
+\end{center}
+
+\section{Testing Strategy}
+The QA process focused on end-to-end (E2E) functional testing to ensure that all rubric requirements were met. Testing was performed primarily in the Dockerized environment to ensure that environment-specific variables functioned correctly under load.
+
+\section{Manual Test Cases \& Results}
+\begin{small}
+\begin{tabular}{lp{5cm}lp{4cm}l}
+\toprule
+\textbf{ID} & \textbf{Description} & \textbf{Input} & \textbf{Expected Outcome} & \textbf{Result} \\
+\midrule
+T01 & User Registration & Valid Details & User created, redirected to login. & PASS \\
+T02 & Brute Force Protection & 6 Login Attempts & System returns 429 "Too Many Attempts". & PASS \\
+T03 & Post Creation & Title, Body, Image & Post displayed with image in feed. & PASS \\
+T04 & Nested Threading & Reply to a Reply & Reply indented correctly at depth > 0. & PASS \\
+T05 & Voting Logic & Click Upvote & Score increments; UI color updates. & PASS \\
+T06 & Vote Reversal & Click Upvote twice & Vote resets to 0 (neutral). & PASS \\
+T07 & Search by Author & Author Name & Only posts by that user are returned. & PASS \\
+T08 & Search by Rank & Select "Highest" & Feed sorted by descending net score. & PASS \\
+T09 & Image Size Guard & 6MB File Upload & Request rejected (Max 5MB limit). & PASS \\
+T10 & Spam Protection & 5 Posts/1 Minute & System returns 429 "Posting too fast". & PASS \\
+T11 & Admin Moderation & Delete User & User + all posts/replies erased. & PASS \\
+T12 & Auth Middleware & Access /admin as User & Shown 403 Unauthorized. & PASS \\
+\bottomrule
+\end{tabular}
+\end{small}
+
+\section{Security \& Performance Evidence}
+\begin{itemize}
+    \item \textbf{Rate Limiting Evidence:} Manual testing confirmed that after the 5th rapid reply, the UI displays: \textit{"You are replying too fast. Please wait a minute."}
+    \item \textbf{Cascading Deletion Evidence:} Verified by deleting an "Active User." The database logs showed sequential deletion of votes, replies, and finally the user account.
+    \item \textbf{Docker Portability:} The project was built and run using \texttt{docker-compose up --build}. The seeding script populated the Admin account successfully.
+\end{itemize}
+
+\section{Conclusion}
+The platform successfully satisfies all 12 core test cases. The combination of front-end validation and back-end constraints provides a secure and reliable user experience.
+
+\end{document}

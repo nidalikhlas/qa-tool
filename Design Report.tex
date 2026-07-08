@@ -1,0 +1,57 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage[a4paper, top=2.5cm, bottom=2.5cm, left=2cm, right=2cm]{geometry}
+
+% Use Helvetica for a clean, easy-to-read font
+\usepackage[scaled]{helvet}
+\renewcommand\familydefault{\sfdefault}
+
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{titlesec}
+
+\titleformat{\section}{\large\bfseries}{}{0em}{}[\titlerule]
+\titlespacing*{\section}{0pt}{1.5ex}{1ex}
+
+\begin{document}
+
+\begin{center}
+    {\huge \textbf{Design Report}} \\
+    \vspace{0.2cm}
+    {\large CMPT 353: Programming Q\&A Platform} \\
+    \vspace{0.5cm}
+    \textbf{Author:} Nidal Ikhlas - nas491 \hfill \textbf{Date:} April 3, 2026
+\end{center}
+
+\section{Architecture \& Database Choice}
+The application is built using \textbf{Next.js 15}. This framework was chosen because it allows us to keep both the front-end (what the user sees) and the back-end (the server logic) in a single project. This makes building, testing, and connecting the different parts of the website much easier.
+
+For the database, \textbf{PostgreSQL} was selected. A Q\&A platform relies heavily on connected data: users own posts, posts belong to channels, and replies are linked to other replies. A relational database like PostgreSQL is perfect for this because it keeps all these links organized and safe. If an admin deletes a user, the database rules ensure all of that user's posts and replies are also cleanly deleted, preventing leftover "ghost" data.
+
+\section{API Endpoints Overview}
+The system uses a set of back-end API routes to securely handle data and user actions:
+\begin{itemize}[noitemsep]
+    \item \textbf{Authentication Routes:} Handles user logins and registrations. It creates secure, locked-down cookies so users stay logged in safely.
+    \item \textbf{Content Routes:} Allows users to create channels, write posts, leave nested replies, and upvote or downvote content.
+    \item \textbf{Search Route:} Powers the search bar, allowing users to find specific text, filter posts by author, or find the highest-ranked posts.
+    \item \textbf{Admin Routes:} Special, locked routes that only the Admin can use to delete bad users, posts, or entire channels.
+\end{itemize}
+
+\section{Screenshot Storage Approach}
+Instead of stuffing large image files directly into the database (which would make it slow and expensive to run), the system stores screenshots directly on the server's hard drive.
+\begin{enumerate}[noitemsep]
+    \item When a user uploads a screenshot, the system checks to make sure it is a real image and that it is smaller than 5MB.
+    \item The image is saved into a dedicated \texttt{uploads} folder. We use a Docker feature (called a Volume) to ensure this folder isn't accidentally erased when the server restarts.
+    \item The database simply saves the \textit{name} of the file so it knows where to find it later when loading the webpage.
+\end{enumerate}
+
+\section{Key Packages \& Why They Were Used}
+\begin{itemize}
+    \item \textbf{Prisma:} This tool acts as a translator between our code and the PostgreSQL database. It makes saving and loading data much easier.
+    \item \textbf{BCryptJS:} Used to scramble user passwords before they are saved to the database. Even if someone stole the database, the passwords would look like random gibberish.
+    \item \textbf{Rate Limiting (Custom):} We built a system to track how often users are trying to log in or post. If someone tries to spam the server (e.g., 5 posts in a single minute), the system temporarily blocks them.
+\end{itemize}
+
+\end{document}

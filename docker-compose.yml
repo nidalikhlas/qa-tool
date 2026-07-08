@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgrespassword
+      POSTGRES_DB: qatool
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgrespassword@db:5432/qatool?schema=public
+      - JWT_SECRET=super-secret-grading-key-for-project-1
+    depends_on:
+      db:
+        condition: service_healthy
+    # This command ensures the database migrations run BEFORE the app starts
+    command: sh -c "npx prisma db push && npx prisma db seed && npm start"
+    volumes:
+      - ./uploads:/app/uploads # Persist uploaded screenshots on the host machine
+
+volumes:
+  postgres_data:

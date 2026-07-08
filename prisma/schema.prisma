@@ -1,0 +1,103 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// -------------------------------------------------
+// 1. User
+// -------------------------------------------------
+model User {
+  id           String   @id @default(uuid())
+  passwordHash String
+  displayName  String
+  role         String   @default("USER") // "USER" or "ADMIN"
+  
+  // Relationships (A user can have many posts, replies, and votes)
+  posts        Post[]
+  replies      Reply[]
+  votes        Vote[]
+}
+
+// -------------------------------------------------
+// 2. Channel
+// -------------------------------------------------
+model Channel {
+  id          String   @id @default(uuid())
+  name        String   @unique
+  description String?  // The '?' means this is optional
+  createdAt   DateTime @default(now())
+  createdBy   String   // Stores the ID of the user who made it
+
+  // Relationships
+  posts       Post[]
+}
+
+// -------------------------------------------------
+// 3. Post (The main question/thread starter)
+// -------------------------------------------------
+model Post {
+  id          String   @id @default(uuid())
+  title       String
+  body        String
+  createdAt   DateTime @default(now())
+
+  // Relationships
+  authorId    String
+  author      User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  channelId   String
+  channel     Channel  @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  replies     Reply[]
+}
+
+// -------------------------------------------------
+// 4. Reply (Threaded answers)
+// -------------------------------------------------
+model Reply {
+  id            String   @id @default(uuid())
+  body          String
+  createdAt     DateTime @default(now())
+
+  // Relationships
+  postId        String
+  post          Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorId      String
+  author        User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  
+  // Self-relation for threading (A reply can belong to another reply)
+  parentReplyId String?
+  parentReply   Reply?   @relation("ThreadedReplies", fields: [parentReplyId], references: [id], onDelete: Cascade)
+  childReplies  Reply[]  @relation("ThreadedReplies")
+}
+
+// -------------------------------------------------
+// 5. Vote (+1 or -1)
+// -------------------------------------------------
+model Vote {
+  id         String   @id @default(uuid())
+  targetType String   // e.g., "POST" or "REPLY"
+  targetId   String   // The ID of the specific post or reply
+  value      Int      // +1 for upvote, -1 for downvote
+  createdAt  DateTime @default(now())
+
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // "unique (user, target)"
+  @@unique([userId, targetType, targetId])
+}
+
+// -------------------------------------------------
+// 6. Attachment (Screenshots)
+// -------------------------------------------------
+model Attachment {
+  id         String   @id @default(uuid())
+  targetType String   // e.g., "POST" or "REPLY"
+  targetId   String   
+  mimeType   String   // e.g., "image/png"
+  sizeBytes  Int
+  path       String   // Where the file is stored
+}
